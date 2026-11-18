@@ -33,3 +33,10 @@ export const updateTaskDone = (taskId: number, done: boolean) => {
     .select("id, title, done,description,due_date")
     .single();
 };
+export const getTasksForDate = (date: string) => {
+  return supabase
+    .from("tasks")
+    .select("id, title, description, done, due_date, due_time")
+    .eq("due_date", date)
+    .order("due_time");
+};
