@@ -23,9 +23,9 @@ function RootNavigator() {
 
       <Stack.Protected guard={session !== null}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="my-day" options={{ title: "My Day" }} />
-        <Stack.Screen name="study" options={{ title: "Mijn studie" }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="subjects/[id]" options={{ title: "Vakdetails" }} />
+        <Stack.Screen name="tasks/new" options={{ title: "Nieuwe taak" }} />
       </Stack.Protected>
     </Stack>
   );

@@ -1,7 +1,7 @@
 import { Link } from "expo-router";
 import { useContext, useState } from "react";
 import { Button, FlatList, StyleSheet, Text, TextInput, View } from "react-native";
-import { SubjectsContext } from "../context/SubjectsContext";
+import { SubjectsContext } from "../../context/SubjectsContext";
 
 export default function Study() {
   const { subjects, loading, error, reload, createSubject } =

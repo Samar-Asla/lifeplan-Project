@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import {
   Button,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -25,26 +26,46 @@ export default function NewTask() {
   const [showReminderOptions, setShowReminderOptions] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [category, setCategory] = useState(
+    subjectId ? "Studie" : "Persoonlijk",
+  );
+  const [showCategories, setShowCategories] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState(
+    subjectId ? subjectId : "",
+  );
+  const [showSubjects, setShowSubjects] = useState(false);
+  const [priority, setPriority] = useState("Middel");
 
-  const subject = subjects.find((item) => String(item.id) === subjectId);
-
+  const subject = subjects.find((item) => String(item.id) === selectedSubject);
   const handleSaveTask = async () => {
-    if (!title.trim() || saving || (subjectId && !subject)) return;
+    if (!title.trim() || saving) return;
+    if (category === "Studie" && selectedSubject !== "" && !subject) {
+      setMessage("Het gekozen vak is niet beschikbaar.");
+      return;
+    }
     if (reminderEnabled && (!dueDate.trim() || !dueTime.trim())) {
       setMessage("Vul een datum en tijd in voor de herinnering.");
+      return;
+    }
+    if (dueDate.trim() === "") {
+      setMessage("Vul een datum in.");
       return;
     }
     setSaving(true);
     setMessage("");
 
     try {
+      const selectedSubjectId =
+        category === "Studie" && subject ? subject.id : null;
       const { error } = await addTask(
         title,
-        subject?.id ?? null,
+        selectedSubjectId,
         description,
         dueDate,
         dueTime,
         reminderEnabled ? reminderMinutes : null,
+        category,
+        priority,
       );
 
       if (error) {
@@ -56,6 +77,7 @@ export default function NewTask() {
       setDescription("");
       setDueDate("");
       setDueTime("");
+      setPriority("Middel");
       let message = "Taak opgeslagen!";
 
       if (reminderEnabled) {
@@ -88,89 +110,183 @@ export default function NewTask() {
   };
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Nieuwe taak</Text>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      >
+        <Text style={styles.heading}>Nieuwe taak</Text>
 
-      {subject && <Text>Vak: {subject.name}</Text>}
-      {subjectId && !subject && !loading && <Text>Vak niet gevonden.</Text>}
+        {category === "Studie" && (
+          <View>
+            <Text>Vak</Text>
 
-      <TextInput
-        placeholder="Titel van de taak"
-        value={title}
-        onChangeText={setTitle}
-        style={styles.input}
-      />
-      <TextInput
-        placeholder="Beschrijving (optioneel)"
-        value={description}
-        onChangeText={setDescription}
-        style={styles.input}
-      />
-      <TextInput
-        placeholder="Datum (JJJJ-MM-DD)"
-        value={dueDate}
-        onChangeText={setDueDate}
-        style={styles.input}
-      />
-      <TextInput
-        placeholder="Tijd (UU:MM)"
-        value={dueTime}
-        onChangeText={setDueTime}
-        style={styles.input}
-      />
+            <Pressable
+              style={styles.input}
+              onPress={() => setShowSubjects(!showSubjects)}
+            >
+              <Text>{subject ? subject.name : "Geen vak"} ▾</Text>
+            </Pressable>
 
-      <Text>Herinnering</Text>
-      <Switch
-        value={reminderEnabled}
-        onValueChange={(enabled) => {
-          setReminderEnabled(enabled);
-          setShowReminderOptions(false);
-        }}
-      />
-
-      {reminderEnabled && (
-        <View>
-          <Pressable
-            style={styles.input}
-            onPress={() => setShowReminderOptions(!showReminderOptions)}
-          >
-            <Text>{reminderMinutes} minuten vooraf ▾</Text>
-          </Pressable>
-
-          {showReminderOptions && (
-            <View>
-              {[5, 15, 30, 60].map((minutes) => (
+            {showSubjects && (
+              <View>
                 <Pressable
-                  key={minutes}
                   style={styles.input}
                   onPress={() => {
-                    setReminderMinutes(minutes);
-                    setShowReminderOptions(false);
+                    setSelectedSubject("");
+                    setShowSubjects(false);
                   }}
                 >
-                  <Text>{minutes} minuten vooraf</Text>
+                  <Text>Geen vak</Text>
                 </Pressable>
-              ))}
-            </View>
-          )}
+
+                {subjects.map((item) => (
+                  <Pressable
+                    key={item.id}
+                    style={styles.input}
+                    onPress={() => {
+                      setSelectedSubject(String(item.id));
+                      setShowSubjects(false);
+                    }}
+                  >
+                    <Text>{item.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+
+        <TextInput
+          placeholder="Titel van de taak"
+          value={title}
+          onChangeText={setTitle}
+          style={styles.input}
+        />
+        <TextInput
+          placeholder="Beschrijving (optioneel)"
+          value={description}
+          onChangeText={setDescription}
+          style={styles.input}
+        />
+        <TextInput
+          placeholder="Datum * (JJJJ-MM-DD)"
+          value={dueDate}
+          onChangeText={setDueDate}
+          style={styles.input}
+        />
+        <TextInput
+          placeholder="Tijd (UU:MM)"
+          value={dueTime}
+          onChangeText={setDueTime}
+          style={styles.input}
+        />
+        <Text>Categorie</Text>
+
+        <Pressable
+          style={styles.input}
+          onPress={() => setShowCategories(!showCategories)}
+        >
+          <Text>{category} ▾</Text>
+        </Pressable>
+
+        {showCategories && (
+          <View>
+            {["Studie", "Afspraak", "Factuur", "Persoonlijk"].map((option) => (
+              <Pressable
+                key={option}
+                style={styles.input}
+                onPress={() => {
+                  setCategory(option);
+                  setShowCategories(false);
+                }}
+              >
+                <Text>{option}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        <Text>Prioriteit</Text>
+
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {["Laag", "Middel", "Hoog"].map((option) => (
+            <Pressable
+              key={option}
+              style={[
+                styles.input,
+                {
+                  flex: 1,
+                  backgroundColor: priority === option ? "#DBEAFE" : "white",
+                },
+              ]}
+              onPress={() => setPriority(option)}
+            >
+              <Text style={{ textAlign: "center" }}>{option}</Text>
+            </Pressable>
+          ))}
         </View>
-      )}
-      <Button
-        title={saving ? "Opslaan..." : "Opslaan"}
-        onPress={handleSaveTask}
-        disabled={saving || !title.trim() || Boolean(subjectId && !subject)}
-      />
-      {message !== "" && <Text>{message}</Text>}
+
+        <Text>Herinnering</Text>
+        <Switch
+          value={reminderEnabled}
+          onValueChange={(enabled) => {
+            setReminderEnabled(enabled);
+            setShowReminderOptions(false);
+          }}
+        />
+
+        {reminderEnabled && (
+          <View>
+            <Pressable
+              style={styles.input}
+              onPress={() => setShowReminderOptions(!showReminderOptions)}
+            >
+              <Text>{reminderMinutes} minuten vooraf ▾</Text>
+            </Pressable>
+
+            {showReminderOptions && (
+              <View>
+                {[5, 15, 30, 60].map((minutes) => (
+                  <Pressable
+                    key={minutes}
+                    style={styles.input}
+                    onPress={() => {
+                      setReminderMinutes(minutes);
+                      setShowReminderOptions(false);
+                    }}
+                  >
+                    <Text>{minutes} minuten vooraf</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+        <Button
+          title={saving ? "Opslaan..." : "Opslaan"}
+          onPress={handleSaveTask}
+          disabled={
+            saving ||
+            !title.trim() ||
+            Boolean(category === "Studie" && selectedSubject !== "" && !subject)
+          }
+        />
+        {message !== "" && <Text>{message}</Text>}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 12 },
+  container: { flex: 1 },
   heading: { fontSize: 28, fontWeight: "700" },
   input: {
     borderWidth: 1,
     borderColor: "#CBD5E1",
     borderRadius: 8,
     padding: 12,
+  },
+  content: {
+    padding: 24,
+    gap: 12,
   },
 });

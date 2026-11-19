@@ -1,8 +1,8 @@
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Button, FlatList, StyleSheet, Text, View } from "react-native";
-import { signOut } from "../lib/auth";
-import { getTasksForDate } from "../lib/tasks";
+import { signOut } from "../../lib/auth";
+import { getTasksForDate } from "../../lib/tasks";
 
 interface DayTask {
   id: number;
@@ -71,7 +71,8 @@ export default function MyDay() {
       <Text style={styles.title}>Mijn dag</Text>
       <Text style={styles.subtitle}>Welkom bij LifePlan!</Text>
       <Link href="/study">Mijn studie</Link>
-
+      <Link href="/planner">Planner</Link>
+      <Link href="/tasks/new">+ Taak toevoegen</Link>
       <Text>Taken van vandaag</Text>
       {loading && <Text>Even laden...</Text>}
       {error && <Text>{error}</Text>}
