@@ -1,19 +1,9 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useContext, useState } from "react";
-import { Button, FlatList, StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { useContext, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SubjectsContext } from "../../context/SubjectsContext";
-import { getTasksForDate, getTasksForWeek } from "../../lib/tasks";
-
-interface PlannerTask {
-  id: number;
-  title: string;
-  due_time: string | null;
-  due_date: string | null;
-  subject_id: number | null;
-  priority: string;
-  category: string;
-}
-
+import { TasksContext } from "../../context/TasksContext";
+import Constants  from "expo-constants";
 const formatDate = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -22,12 +12,10 @@ const formatDate = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
-export default function Planner() {
-  const [selectedDay, setSelectedDay] = useState(() => new Date());
-  const [tasks, setTasks] = useState<PlannerTask[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const Planner = () => {
+  const { tasks, loading, error, reload } = useContext(TasksContext);
   const { subjects } = useContext(SubjectsContext);
+  const [selectedDay, setSelectedDay] = useState(() => new Date());
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
 
   const year = selectedDay.getFullYear();
@@ -53,91 +41,146 @@ export default function Planner() {
     });
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
+  const visibleTasks = tasks.filter((task) => {
+    if (task.due_date === null) {
+      return false;
+    }
+    if (viewMode === "week") {
+      return task.due_date >= weekStartDate && task.due_date <= weekEndDate;
+    }
 
-      const loadTasks = async () => {
-        setTasks([]);
-        setLoading(true);
-        setError(null);
-
-        try {
-          const { data, error } =
-            viewMode === "week"
-              ? await getTasksForWeek(weekStartDate, weekEndDate)
-              : await getTasksForDate(date);
-          if (cancelled) return;
-
-          if (error) {
-            setError(error.message);
-          } else if (data !== null) {
-            setTasks(data);
-          }
-        } catch {
-          if (!cancelled) setError("De taken konden niet worden geladen.");
-        } finally {
-          if (!cancelled) setLoading(false);
-        }
-      };
-
-      loadTasks();
-
-      return () => {
-        cancelled = true;
-      };
-    }, [date, viewMode, weekStartDate, weekEndDate]),
-  );
-
+    return task.due_date === date;
+  });
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Planner</Text>
-      <View style={styles.buttons}>
-        <Button title="Dag" onPress={() => setViewMode("day")} />
-        <Button title="Week" onPress={() => setViewMode("week")} />
+      <View style={styles.viewSelector}>
+        <Pressable
+          style={[
+            styles.viewOption,
+            viewMode === "day" && styles.viewOptionActive,
+          ]}
+          onPress={() => setViewMode("day")}
+        >
+          <Text
+            style={[
+              styles.viewOptionText,
+              viewMode === "day" && styles.viewOptionTextActive,
+            ]}
+          >
+            Dag
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.viewOption,
+            viewMode === "week" && styles.viewOptionActive,
+          ]}
+          onPress={() => setViewMode("week")}
+        >
+          <Text
+            style={[
+              styles.viewOptionText,
+              viewMode === "week" && styles.viewOptionTextActive,
+            ]}
+          >
+            Week
+          </Text>
+        </Pressable>
       </View>
-      <Text>
+      <Text style={styles.dateLabel}>
         {viewMode === "week"
           ? `${weekStartDate} t/m ${weekEndDate}`
           : `${day}/${month}/${year}`}
       </Text>
-
-      <View style={styles.buttons}>
-        <Button
-          title={viewMode === "week" ? "Vorige week" : "Vorige dag"}
+      <View style={styles.navigation}>
+        <Pressable
+          style={styles.navigationButton}
           onPress={() => changeDay(viewMode === "week" ? -7 : -1)}
-        />
-        <Button title="Vandaag" onPress={() => setSelectedDay(new Date())} />
-        <Button
-          title={viewMode === "week" ? "Volgende week" : "Volgende dag"}
+        >
+          <Text style={styles.navigationText}>
+            {viewMode === "week" ? "‹ Vorige week" : "‹ Vorige dag"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.todayButton}
+          onPress={() => setSelectedDay(new Date())}
+        >
+          <Text style={styles.navigationText}>
+            {viewMode === "week" ? "Deze week" : "Vandaag"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.navigationButton}
           onPress={() => changeDay(viewMode === "week" ? 7 : 1)}
-        />
+        >
+          <Text style={styles.navigationText}>
+            {viewMode === "week" ? "Volgende week ›" : "Volgende dag ›"}
+          </Text>
+        </Pressable>
       </View>
 
       {loading && <Text>Even laden...</Text>}
       {error && <Text>{error}</Text>}
-
+      <Link href="/tasks/new" asChild>
+        <Pressable style={styles.addButton}>
+          <Text style={styles.addButtonText}>+ Taak toevoegen</Text>
+        </Pressable>
+      </Link>
       <FlatList
-        data={tasks}
-        keyExtractor={(task) => String(task.id)}
+        style={{ flex: 1 }}
+        data={visibleTasks}
+        keyExtractor={(task) => task.id.toString()}
+        refreshing={loading}
+        onRefresh={reload}
         renderItem={({ item }) => {
           const subject = subjects.find(
             (subject) => subject.id === item.subject_id,
           );
 
           return (
-            <View style={styles.task}>
-              {viewMode === "week" && item.due_date && (
-                <Text>{item.due_date}</Text>
-              )}
-              <Text>
-                {item.due_time ? `${item.due_time.slice(0, 5)} · ` : ""}
-                {item.title}
-              </Text>
-              <Text>{item.category}</Text>
-              {subject && <Text>{subject.name}</Text>}
-              <Text>Prioriteit: {item.priority}</Text>
-            </View>
+            <Link
+              href={{
+                pathname: "/tasks/[id]",
+                params: { id: String(item.id) },
+              }}
+              asChild
+            >
+              <Pressable style={styles.task}>
+                <View style={styles.taskHeader}>
+                  <Text style={styles.taskCategory}>{item.category}</Text>
+                  <Text style={styles.taskStatus}>
+                    {item.done ? "☑ Voltooid" : "Nog te doen"}
+                  </Text>
+                </View>
+                <View style={styles.taskTitleRow}>
+                  <Text
+                    style={[styles.taskTitle, item.done && styles.taskDone]}
+                  >
+                    {item.title}
+                  </Text>
+
+                  <Text style={styles.arrow}>›</Text>
+                </View>
+
+                {subject && <Text style={styles.taskInfo}>{subject.name}</Text>}
+
+                {viewMode === "week" && item.due_date && (
+                  <Text style={styles.taskInfo}>Datum: {item.due_date}</Text>
+                )}
+
+                {item.due_time && (
+                  <Text style={styles.taskInfo}>
+                    Tijd: {item.due_time.slice(0, 5)}
+                  </Text>
+                )}
+
+                <Text style={styles.taskInfo}>Prioriteit: {item.priority}</Text>
+              </Pressable>
+            </Link>
           );
         }}
         ListEmptyComponent={
@@ -152,11 +195,148 @@ export default function Planner() {
       />
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 12 },
-  title: { fontSize: 28, fontWeight: "700" },
+  container: {
+    flex: 1,
+    paddingTop: Constants.statusBarHeight,
+    padding: 16,
+    gap: 12,
+    backgroundColor: "#F8FAFC",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: "#25332D",
+  },
+  dateLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#526159",
+    textAlign: "center",
+    paddingVertical: 4,
+  },
+  addButton: {
+    minHeight: 48,
+    backgroundColor: "#37654F",
+    borderRadius: 12,
+    padding: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  task: { paddingVertical: 8 },
+  task: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8E4",
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 10,
+    gap: 6,
+  },
+  taskHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  taskCategory: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#37654F",
+    backgroundColor: "#E3EFE7",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+  },
+  taskStatus: {
+    fontSize: 12,
+    color: "#526159",
+  },
+  taskTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#25332D",
+  },
+  taskDone: {
+    textDecorationLine: "line-through",
+    color: "#526159",
+  },
+  taskInfo: {
+    fontSize: 13,
+    color: "#647169",
+  },
+  viewSelector: {
+    flexDirection: "row",
+    backgroundColor: "#E3EFE7",
+    borderRadius: 12,
+    padding: 4,
+    gap: 4,
+  },
+  viewOption: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 12,
+    borderRadius: 9,
+  },
+  viewOptionActive: {
+    backgroundColor: "#37654F",
+  },
+  viewOptionText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#37654F",
+  },
+  viewOptionTextActive: {
+    color: "#FFFFFF",
+  },
+  navigation: {
+    flexDirection: "row",
+    gap: 6,
+  },
+  navigationButton: {
+    flex: 1,
+    minHeight: 48,
+    padding: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#D5E1D9",
+    borderRadius: 10,
+  },
+  todayButton: {
+    flex: 1,
+    minHeight: 48,
+    padding: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#E3EFE7",
+    borderWidth: 1,
+    borderColor: "#D5E1D9",
+    borderRadius: 10,
+  },
+  navigationText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#37654F",
+    textAlign: "center",
+  },
+  taskTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  arrow: {
+    fontSize: 24,
+    color: "#647169",
+  },
 });
+export default Planner;

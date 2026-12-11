@@ -1,6 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
-
+import { supabase } from "./supabase";
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -16,10 +16,10 @@ export const scheduleTaskReminder = async (
   dueTime: string,
   reminderMinutes: number,
 ): Promise<string | null> => {
-  if (Platform.OS === "web") {
-    return "Open LifePlan op je smartphone om een herinnering in te plannen.";
+  const value = await AsyncStorage.getItem("remindersEnabled");
+  if (value == "false") {
+    return "Herinneringen staan uit in de instellingen.";
   }
-
   const taskDate = new Date(`${dueDate.trim()}T${dueTime.trim()}`);
 
   if (Number.isNaN(taskDate.getTime())) {
@@ -54,6 +54,57 @@ export const scheduleTaskReminder = async (
       date: reminderDate,
     },
   });
+
+  return null;
+};
+
+export const restoreTaskReminders = async (): Promise<string | null> => {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("title, due_date, due_time, reminder_minutes")
+    .eq("done", false)
+    .not("reminder_minutes", "is", null);
+
+  if (error) {
+    return error.message;
+  }
+
+  if (data === null) {
+    return null;
+  }
+
+  // منع جدولة نفس التذكير مرتين
+  await Notifications.cancelAllScheduledNotificationsAsync();
+
+  for (const task of data) {
+    if (
+      task.due_date === null ||
+      task.due_time === null ||
+      task.reminder_minutes === null
+    ) {
+      continue;
+    }
+
+    const taskDate = new Date(
+      `${task.due_date}T${task.due_time}`,
+    );
+
+    const reminderTime =
+      taskDate.getTime() - task.reminder_minutes * 60 * 1000;
+
+    if (reminderTime > Date.now()) {
+      const message = await scheduleTaskReminder(
+        task.title,
+        task.due_date,
+        task.due_time,
+        task.reminder_minutes,
+      );
+
+      if (message !== null) {
+        return message;
+      }
+    }
+  }
 
   return null;
 };

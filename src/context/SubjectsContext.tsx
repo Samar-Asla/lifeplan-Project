@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { addSubject, getSubjects } from "../lib/subjects";
 import { AuthContext } from "./AuthContext";
 
@@ -71,7 +71,7 @@ export default function SubjectsProvider({
       }
     };
 
-    void loadSubjects();
+    loadSubjects();
 
     return () => {
       cancelled = true;

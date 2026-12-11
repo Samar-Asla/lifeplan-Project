@@ -1,3 +1,4 @@
+import TasksProvider from "@/context/TasksContext";
 import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -22,10 +23,16 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={session !== null}>
+        <Stack.Screen name="settings" options={{ title: "Instellingen" }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="subjects/[id]" options={{ title: "Vakdetails" }} />
         <Stack.Screen name="tasks/new" options={{ title: "Nieuwe taak" }} />
+        <Stack.Screen name="tasks/[id]" options={{ title: "Taakdetails" }} />
+        <Stack.Screen
+          name="documents/[id]"
+          options={{ title: "Documentdetails" }}
+        />
       </Stack.Protected>
     </Stack>
   );
@@ -35,7 +42,9 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <SubjectsProvider>
-        <RootNavigator />
+        <TasksProvider>
+          <RootNavigator />
+        </TasksProvider>
       </SubjectsProvider>
     </AuthProvider>
   );

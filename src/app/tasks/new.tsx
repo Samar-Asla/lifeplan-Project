@@ -1,7 +1,7 @@
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { useLocalSearchParams } from "expo-router";
 import { useContext, useState } from "react";
 import {
-  Button,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,15 +11,21 @@ import {
   View,
 } from "react-native";
 import { SubjectsContext } from "../../context/SubjectsContext";
+import { TasksContext } from "../../context/TasksContext";
 import { scheduleTaskReminder } from "../../lib/reminders";
 import { addTask } from "../../lib/tasks";
 
 export default function NewTask() {
+  const { reload } = useContext(TasksContext);
   const { subjectId } = useLocalSearchParams<{ subjectId?: string }>();
-  const { subjects, loading } = useContext(SubjectsContext);
+  const { subjects } = useContext(SubjectsContext);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerDate, setPickerDate] = useState(new Date());
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [pickerTime, setPickerTime] = useState(new Date());
   const [dueTime, setDueTime] = useState("");
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderMinutes, setReminderMinutes] = useState(15);
@@ -51,6 +57,7 @@ export default function NewTask() {
       setMessage("Vul een datum in.");
       return;
     }
+
     setSaving(true);
     setMessage("");
 
@@ -72,12 +79,14 @@ export default function NewTask() {
         setMessage(error.message);
         return;
       }
-
+      reload();
       setTitle("");
       setDescription("");
       setDueDate("");
       setDueTime("");
       setPriority("Middel");
+      setReminderEnabled(false);
+      setShowReminderOptions(false);
       let message = "Taak opgeslagen!";
 
       if (reminderEnabled) {
@@ -114,8 +123,6 @@ export default function NewTask() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
       >
-        <Text style={styles.heading}>Nieuwe taak</Text>
-
         {category === "Studie" && (
           <View>
             <Text>Vak</Text>
@@ -168,18 +175,66 @@ export default function NewTask() {
           onChangeText={setDescription}
           style={styles.input}
         />
-        <TextInput
-          placeholder="Datum * (JJJJ-MM-DD)"
-          value={dueDate}
-          onChangeText={setDueDate}
-          style={styles.input}
-        />
-        <TextInput
-          placeholder="Tijd (UU:MM)"
-          value={dueTime}
-          onChangeText={setDueTime}
-          style={styles.input}
-        />
+        <Text>Datum *</Text>
+
+        <Pressable style={styles.input} onPress={() => setShowDatePicker(true)}>
+          <Text>{dueDate !== "" ? dueDate : "Kies een datum"}</Text>
+        </Pressable>
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={pickerDate}
+            mode="date"
+            display="default"
+            onChange={(event, selectedDate) => {
+              setShowDatePicker(false);
+
+              if (event.type === "set" && selectedDate) {
+                setPickerDate(selectedDate);
+
+                const year = selectedDate.getFullYear();
+                const month = String(selectedDate.getMonth() + 1).padStart(
+                  2,
+                  "0",
+                );
+                const day = String(selectedDate.getDate()).padStart(2, "0");
+
+                setDueDate(`${year}-${month}-${day}`);
+              }
+            }}
+          />
+        )}
+
+        <Text>Tijd</Text>
+
+        <Pressable style={styles.input} onPress={() => setShowTimePicker(true)}>
+          <Text>{dueTime !== "" ? dueTime : "Kies een tijd"}</Text>
+        </Pressable>
+
+        {showTimePicker && (
+          <DateTimePicker
+            value={pickerTime}
+            mode="time"
+            is24Hour={true}
+            display="default"
+            onChange={(event, selectedTime) => {
+              setShowTimePicker(false);
+
+              if (event.type === "set" && selectedTime) {
+                setPickerTime(selectedTime);
+
+                const hours = String(selectedTime.getHours()).padStart(2, "0");
+                const minutes = String(selectedTime.getMinutes()).padStart(
+                  2,
+                  "0",
+                );
+
+                setDueTime(`${hours}:${minutes}`);
+              }
+            }}
+          />
+        )}
+
         <Text>Categorie</Text>
 
         <Pressable
@@ -225,14 +280,19 @@ export default function NewTask() {
           ))}
         </View>
 
-        <Text>Herinnering</Text>
-        <Switch
-          value={reminderEnabled}
-          onValueChange={(enabled) => {
-            setReminderEnabled(enabled);
-            setShowReminderOptions(false);
-          }}
-        />
+        <View style={styles.reminderRow}>
+          <Text style={styles.reminderLabel}>Herinnering</Text>
+
+          <Switch
+            value={reminderEnabled}
+            onValueChange={(enabled) => {
+              setReminderEnabled(enabled);
+              setShowReminderOptions(false);
+            }}
+            trackColor={{ false: "#CBD5E1", true: "#A9CDB8" }}
+            thumbColor={reminderEnabled ? "#37654F" : "#F1F5F9"}
+          />
+        </View>
 
         {reminderEnabled && (
           <View>
@@ -240,12 +300,17 @@ export default function NewTask() {
               style={styles.input}
               onPress={() => setShowReminderOptions(!showReminderOptions)}
             >
-              <Text>{reminderMinutes} minuten vooraf ▾</Text>
+              <Text>
+                {reminderMinutes === 1440
+                  ? "1 dag vooraf"
+                  : `${reminderMinutes} minuten vooraf`}{" "}
+                ▾
+              </Text>
             </Pressable>
 
             {showReminderOptions && (
               <View>
-                {[5, 15, 30, 60].map((minutes) => (
+                {[5, 15, 30, 60, 1440].map((minutes) => (
                   <Pressable
                     key={minutes}
                     style={styles.input}
@@ -254,22 +319,36 @@ export default function NewTask() {
                       setShowReminderOptions(false);
                     }}
                   >
-                    <Text>{minutes} minuten vooraf</Text>
+                    <Text>
+                      {minutes === 1440
+                        ? "1 dag vooraf"
+                        : `${minutes} minuten vooraf`}
+                    </Text>
                   </Pressable>
                 ))}
               </View>
             )}
           </View>
         )}
-        <Button
-          title={saving ? "Opslaan..." : "Opslaan"}
+        <Pressable
+          style={[
+            styles.saveButton,
+            (saving ||
+              !title.trim() ||
+              (category === "Studie" && selectedSubject !== "" && !subject)) &&
+              styles.buttonDisabled,
+          ]}
           onPress={handleSaveTask}
           disabled={
             saving ||
             !title.trim() ||
-            Boolean(category === "Studie" && selectedSubject !== "" && !subject)
+            (category === "Studie" && selectedSubject !== "" && !subject)
           }
-        />
+        >
+          <Text style={styles.saveButtonText}>
+            {saving ? "Opslaan..." : "Taak opslaan"}
+          </Text>
+        </Pressable>
         {message !== "" && <Text>{message}</Text>}
       </ScrollView>
     </View>
@@ -277,16 +356,49 @@ export default function NewTask() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  heading: { fontSize: 28, fontWeight: "700" },
+  container: {
+    flex: 1,
+    backgroundColor: "#F8FAFC",
+  },
   input: {
+    minHeight: 48,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 8,
-    padding: 12,
+    borderColor: "#CBD8CF",
+    borderRadius: 12,
+    padding: 14,
+    fontSize: 15,
+    color: "#25332D",
   },
   content: {
-    padding: 24,
+    padding: 16,
+    paddingBottom: 48,
     gap: 12,
+  },
+  saveButton: {
+    minHeight: 48,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: "#37654F",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  saveButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  reminderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  reminderLabel: {
+    fontSize: 15,
+    color: "#25332D",
   },
 });

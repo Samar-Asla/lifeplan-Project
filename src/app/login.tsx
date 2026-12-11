@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState,useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
-import { signIn, signUp } from "../lib/auth";
-import { router } from "expo-router";
+
 
 export default function Login() {
+  const { signIn, signUp } = useContext(AuthContext);
   const [isRegistering, setIsRegistering] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,34 +22,30 @@ export default function Login() {
   };
 
   const submit = async () => {
-    setError(null);
-    setMessage(null);
-    setBusy(true);
+  setError(null);
+  setMessage(null);
+  setBusy(true);
 
-    try {
-      const { data, error } = isRegistering
-        ? await signUp(name.trim(), email.trim(), password)
-        : await signIn(email.trim(), password);
+  try {
+    let result: string | null;
 
-      if (error) {
-        setError(error.message);
-        return;
-      }
-
-      if (data.session) {
-        setMessage("Ingelogd!");
-        router.replace("/my-day");
-      } else if (isRegistering) {
-        setIsRegistering(false);
-        setPassword("");
-        setMessage("Bevestig je e-mailadres en log daarna in.");
-      }
-    } catch {
-      setError("Er ging iets mis. Probeer opnieuw.");
-    } finally {
-      setBusy(false);
+    if (isRegistering) {
+      result = await signUp(
+        name.trim(),
+        email.trim(),
+        password,
+      );
+    } else {
+      result = await signIn(email.trim(), password);
     }
-  };
+
+    setError(result);
+  } catch {
+    setError("Er ging iets mis. Probeer opnieuw.");
+  } finally {
+    setBusy(false);
+  }
+};
 
   return (
     <View style={styles.container}>

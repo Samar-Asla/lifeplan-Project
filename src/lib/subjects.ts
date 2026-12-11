@@ -11,3 +11,12 @@ export const addSubject = (name: string) => {
     .select("id, name")
     .single();
 };
+
+export const deleteSubject = (subjectId: number) => {
+  return supabase
+    .from("subjects")
+    .delete()
+    .eq("id", subjectId)
+    .select("id")
+    .single();
+};
