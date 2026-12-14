@@ -1,3 +1,5 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
+import { ThemeContext } from "@/context/ThemeContext";
 import { deleteSubject } from "@/lib/subjects";
 import { Link, router, Stack, useLocalSearchParams } from "expo-router";
 import { useContext, useState } from "react";
@@ -36,6 +38,8 @@ const SubjectDetails = () => {
     reload,
     changeTaskDone,
   } = useContext(TasksContext);
+  const { theme } = useContext(ThemeContext);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
 
   const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
   const [tasksError, setTasksError] = useState<string | null>(null);
@@ -89,11 +93,13 @@ const SubjectDetails = () => {
   };
   if (!subject) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         {loading ? (
           <ActivityIndicator />
         ) : (
-          <Text>{error ? error : "Vak niet gevonden."}</Text>
+          <Text style={{ color: colors.text }}>
+            {error ? error : "Vak niet gevonden."}
+          </Text>
         )}
       </View>
     );
@@ -105,9 +111,9 @@ const SubjectDetails = () => {
     progress = Math.round((completedTasks.length / tasks.length) * 100);
   }
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: subject.name }} />
-      <Text style={styles.title}>{subject.name}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{subject.name}</Text>
       <View style={styles.progressCard}>
         <Text style={styles.progressTitle}>Studievoortgang</Text>
 
@@ -130,8 +136,8 @@ const SubjectDetails = () => {
       </Pressable>
 
       {showDeleteConfirm && (
-        <View style={styles.confirmBox}>
-          <Text>
+        <View style={[styles.confirmBox, { backgroundColor: colors.card }]}>
+          <Text style={{ color: colors.text }}>
             Wil je dit vak verwijderen? De taken blijven bewaard zonder vak.
           </Text>
 
@@ -156,8 +162,10 @@ const SubjectDetails = () => {
       )}
 
       {deleteError && <Text style={styles.error}>{deleteError}</Text>}
-      <Text>Taken</Text>
-      {tasksLoading && <Text>Even laden...</Text>}
+      <Text style={{ color: colors.text }}>Taken</Text>
+      {tasksLoading && (
+        <Text style={{ color: colors.text }}>Even laden...</Text>
+      )}
       {tasksLoadError && <Text style={styles.error}>{tasksLoadError}</Text>}
       {tasksError && <Text style={styles.error}>{tasksError}</Text>}
 
@@ -166,13 +174,20 @@ const SubjectDetails = () => {
         data={tasks}
         keyExtractor={(task) => task.id.toString()}
         renderItem={({ item }) => (
-          <View style={styles.taskRow}>
+          <View style={[styles.taskRow, { backgroundColor: colors.card }]}>
             <Pressable
               onPress={() => handleTaskDoneChange(item.id, !item.done)}
               disabled={deleting || updatingTaskId !== null || tasksLoading}
               style={styles.checkboxButton}
             >
-              <Text style={styles.checkbox}>{item.done ? "☑" : "☐"}</Text>
+              <Text
+                style={[
+                  styles.checkbox,
+                  { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+                ]}
+              >
+                {item.done ? "☑" : "☐"}
+              </Text>
             </Pressable>
 
             <Link
@@ -185,23 +200,31 @@ const SubjectDetails = () => {
               <Pressable style={styles.taskLink}>
                 <View style={styles.taskInfo}>
                   <Text
-                    style={[styles.taskTitle, item.done && styles.taskDone]}
+                    style={[
+                      styles.taskTitle,
+                      item.done && styles.taskDone,
+                      { color: colors.text },
+                    ]}
                   >
                     {item.title}
                   </Text>
 
                   {item.description && (
-                    <Text style={styles.taskDescription}>
+                    <Text
+                      style={[styles.taskDescription, { color: colors.text }]}
+                    >
                       {item.description}
                     </Text>
                   )}
 
                   {item.due_date && (
-                    <Text style={styles.taskDate}>Datum: {item.due_date}</Text>
+                    <Text style={[styles.taskDate, { color: colors.text }]}>
+                      Datum: {item.due_date}
+                    </Text>
                   )}
                 </View>
 
-                <Text style={styles.arrow}>›</Text>
+                <Text style={[styles.arrow, { color: colors.text }]}>›</Text>
               </Pressable>
             </Link>
           </View>

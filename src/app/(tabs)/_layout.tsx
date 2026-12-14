@@ -1,8 +1,19 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { useContext } from "react";
+import { darkTheme, lightTheme } from "../../constants/theme";
+import { ThemeContext } from "../../context/ThemeContext";
 
 const TabLayout = () => {
+  const { theme } = useContext(ThemeContext);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
+
   return (
-    <NativeTabs labelVisibilityMode="labeled">
+    <NativeTabs
+      labelVisibilityMode="labeled"
+      backgroundColor={colors.card}
+      iconColor={colors.text}
+      labelStyle={{ color: colors.text }}
+    >
       <NativeTabs.Trigger name="my-day">
         <NativeTabs.Trigger.Label>Mijn dag</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />

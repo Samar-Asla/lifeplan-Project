@@ -1,3 +1,5 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
+import { ThemeContext } from "@/context/ThemeContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useLocalSearchParams } from "expo-router";
 import { useContext, useState } from "react";
@@ -15,10 +17,11 @@ import { TasksContext } from "../../context/TasksContext";
 import { scheduleTaskReminder } from "../../lib/reminders";
 import { addTask } from "../../lib/tasks";
 
-export default function NewTask() {
+const NewTask = () => {
   const { reload } = useContext(TasksContext);
   const { subjectId } = useLocalSearchParams<{ subjectId?: string }>();
   const { subjects } = useContext(SubjectsContext);
+  const { theme } = useContext(ThemeContext);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -41,6 +44,7 @@ export default function NewTask() {
   );
   const [showSubjects, setShowSubjects] = useState(false);
   const [priority, setPriority] = useState("Middel");
+  const colors = theme === "dark" ? darkTheme : lightTheme;
 
   const subject = subjects.find((item) => String(item.id) === selectedSubject);
   const handleSaveTask = async () => {
@@ -118,44 +122,46 @@ export default function NewTask() {
     }
   };
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
       >
         {category === "Studie" && (
           <View>
-            <Text>Vak</Text>
+            <Text style={{ color: colors.text }}>Vak</Text>
 
             <Pressable
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.card }]}
               onPress={() => setShowSubjects(!showSubjects)}
             >
-              <Text>{subject ? subject.name : "Geen vak"} ▾</Text>
+              <Text style={{ color: colors.text }}>
+                {subject ? subject.name : "Geen vak"} ▾
+              </Text>
             </Pressable>
 
             {showSubjects && (
               <View>
                 <Pressable
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.card }]}
                   onPress={() => {
                     setSelectedSubject("");
                     setShowSubjects(false);
                   }}
                 >
-                  <Text>Geen vak</Text>
+                  <Text style={{ color: colors.text }}>Geen vak</Text>
                 </Pressable>
 
                 {subjects.map((item) => (
                   <Pressable
                     key={item.id}
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.card }]}
                     onPress={() => {
                       setSelectedSubject(String(item.id));
                       setShowSubjects(false);
                     }}
                   >
-                    <Text>{item.name}</Text>
+                    <Text style={{ color: colors.text }}>{item.name}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -164,21 +170,39 @@ export default function NewTask() {
         )}
 
         <TextInput
+          placeholderTextColor={theme === "dark" ? "#A9B5AD" : "#647169"}
           placeholder="Titel van de taak"
           value={title}
           onChangeText={setTitle}
-          style={styles.input}
+          style={[
+            styles.input,
+            { backgroundColor: colors.card, color: colors.text },
+          ]}
         />
         <TextInput
+          placeholderTextColor={theme === "dark" ? "#A9B5AD" : "#647169"}
           placeholder="Beschrijving (optioneel)"
           value={description}
           onChangeText={setDescription}
-          style={styles.input}
+          multiline
+          style={[
+            styles.input,
+            styles.descriptionInput,
+            {
+              backgroundColor: colors.card,
+              color: colors.text,
+            },
+          ]}
         />
-        <Text>Datum *</Text>
+        <Text style={{ color: colors.text }}>Datum *</Text>
 
-        <Pressable style={styles.input} onPress={() => setShowDatePicker(true)}>
-          <Text>{dueDate !== "" ? dueDate : "Kies een datum"}</Text>
+        <Pressable
+          style={[styles.input, { backgroundColor: colors.card }]}
+          onPress={() => setShowDatePicker(true)}
+        >
+          <Text style={{ color: colors.text }}>
+            {dueDate !== "" ? dueDate : "Kies een datum"}
+          </Text>
         </Pressable>
 
         {showDatePicker && (
@@ -205,10 +229,15 @@ export default function NewTask() {
           />
         )}
 
-        <Text>Tijd</Text>
+        <Text style={{ color: colors.text }}>Tijd</Text>
 
-        <Pressable style={styles.input} onPress={() => setShowTimePicker(true)}>
-          <Text>{dueTime !== "" ? dueTime : "Kies een tijd"}</Text>
+        <Pressable
+          style={[styles.input, { backgroundColor: colors.card }]}
+          onPress={() => setShowTimePicker(true)}
+        >
+          <Text style={{ color: colors.text }}>
+            {dueTime !== "" ? dueTime : "Kies een tijd"}
+          </Text>
         </Pressable>
 
         {showTimePicker && (
@@ -235,13 +264,13 @@ export default function NewTask() {
           />
         )}
 
-        <Text>Categorie</Text>
+        <Text style={{ color: colors.text }}>Categorie</Text>
 
         <Pressable
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card }]}
           onPress={() => setShowCategories(!showCategories)}
         >
-          <Text>{category} ▾</Text>
+          <Text style={{ color: colors.text }}>{category} ▾</Text>
         </Pressable>
 
         {showCategories && (
@@ -249,18 +278,18 @@ export default function NewTask() {
             {["Studie", "Afspraak", "Factuur", "Persoonlijk"].map((option) => (
               <Pressable
                 key={option}
-                style={styles.input}
+                style={[styles.input, { backgroundColor: colors.card }]}
                 onPress={() => {
                   setCategory(option);
                   setShowCategories(false);
                 }}
               >
-                <Text>{option}</Text>
+                <Text style={{ color: colors.text }}>{option}</Text>
               </Pressable>
             ))}
           </View>
         )}
-        <Text>Prioriteit</Text>
+        <Text style={{ color: colors.text }}>Prioriteit</Text>
 
         <View style={{ flexDirection: "row", gap: 8 }}>
           {["Laag", "Middel", "Hoog"].map((option) => (
@@ -270,19 +299,29 @@ export default function NewTask() {
                 styles.input,
                 {
                   flex: 1,
-                  backgroundColor: priority === option ? "#DBEAFE" : "white",
+                  backgroundColor:
+                    priority === option ? "#E3EFE7" : colors.card,
                 },
               ]}
               onPress={() => setPriority(option)}
             >
-              <Text style={{ textAlign: "center" }}>{option}</Text>
+              <Text
+                style={{
+                  textAlign: "center",
+                  color: priority === option ? "#37654F" : colors.text,
+                  fontWeight: priority === option ? "700" : "400",
+                }}
+              >
+                {option}
+              </Text>
             </Pressable>
           ))}
         </View>
 
         <View style={styles.reminderRow}>
-          <Text style={styles.reminderLabel}>Herinnering</Text>
-
+          <Text style={[styles.reminderLabel, { color: colors.text }]}>
+            Herinnering
+          </Text>
           <Switch
             value={reminderEnabled}
             onValueChange={(enabled) => {
@@ -297,10 +336,10 @@ export default function NewTask() {
         {reminderEnabled && (
           <View>
             <Pressable
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.card }]}
               onPress={() => setShowReminderOptions(!showReminderOptions)}
             >
-              <Text>
+              <Text style={{ color: colors.text }}>
                 {reminderMinutes === 1440
                   ? "1 dag vooraf"
                   : `${reminderMinutes} minuten vooraf`}{" "}
@@ -313,13 +352,13 @@ export default function NewTask() {
                 {[5, 15, 30, 60, 1440].map((minutes) => (
                   <Pressable
                     key={minutes}
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.card }]}
                     onPress={() => {
                       setReminderMinutes(minutes);
                       setShowReminderOptions(false);
                     }}
                   >
-                    <Text>
+                    <Text style={{ color: colors.text }}>
                       {minutes === 1440
                         ? "1 dag vooraf"
                         : `${minutes} minuten vooraf`}
@@ -349,11 +388,13 @@ export default function NewTask() {
             {saving ? "Opslaan..." : "Taak opslaan"}
           </Text>
         </Pressable>
-        {message !== "" && <Text>{message}</Text>}
+        {message !== "" && (
+          <Text style={{ color: colors.text }}>{message}</Text>
+        )}
       </ScrollView>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -401,4 +442,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#25332D",
   },
+  descriptionInput: {
+    minHeight: 70,
+    textAlignVertical: "top",
+  },
 });
+export default NewTask;

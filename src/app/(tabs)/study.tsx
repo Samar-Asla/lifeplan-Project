@@ -1,3 +1,6 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
+import { ThemeContext } from "@/context/ThemeContext";
+import Constants from "expo-constants";
 import { Link } from "expo-router";
 import { useContext, useState } from "react";
 import {
@@ -9,11 +12,12 @@ import {
   View,
 } from "react-native";
 import { SubjectsContext } from "../../context/SubjectsContext";
-import Constants  from "expo-constants";
 
-export default function Study() {
+const Study = () => {
   const { subjects, loading, error, reload, createSubject } =
     useContext(SubjectsContext);
+  const { theme } = useContext(ThemeContext);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
   const [subjectName, setSubjectName] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -38,15 +42,22 @@ export default function Study() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Mijn studie</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>Mijn studie</Text>
 
       <TextInput
         placeholder="Naam van het vak"
+        placeholderTextColor={theme === "dark" ? "#A9B5AD" : "#647169"}
         value={subjectName}
         onChangeText={setSubjectName}
         editable={!saving}
-        style={styles.input}
+        style={[
+          styles.input,
+          {
+            backgroundColor: colors.card,
+            color: colors.text,
+          },
+        ]}
       />
 
       <Pressable
@@ -62,7 +73,7 @@ export default function Study() {
         </Text>
       </Pressable>
 
-      {message !== "" && <Text>{message}</Text>}
+      {message !== "" && <Text style={{ color: colors.text }}>{message}</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
 
       <FlatList
@@ -79,19 +90,37 @@ export default function Study() {
             }}
             asChild
           >
-            <Pressable style={styles.subjectCard}>
-              <Text style={styles.subjectName}>{item.name}</Text>
-              <Text style={styles.arrow}>›</Text>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: theme === "dark" ? "#405248" : "#E2E8E4",
+                borderRadius: 14,
+                padding: 16,
+                marginBottom: 10,
+                gap: 12,
+              }}
+            >
+              <Text style={[styles.subjectName, { color: colors.text }]}>
+                {item.name}
+              </Text>
+
+              <Text style={[styles.arrow, { color: colors.text }]}>›</Text>
             </Pressable>
           </Link>
         )}
         ListEmptyComponent={
-          !loading && !error ? <Text>Nog geen vakken.</Text> : undefined
+          !loading && !error ? (
+            <Text style={{ color: colors.text }}>Nog geen vakken.</Text>
+          ) : undefined
         }
       />
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -155,3 +184,4 @@ const styles = StyleSheet.create({
     color: "#647169",
   },
 });
+export default Study;

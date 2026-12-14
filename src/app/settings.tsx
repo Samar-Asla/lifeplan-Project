@@ -1,4 +1,6 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
 import { AuthContext } from "@/context/AuthContext";
+import { ThemeContext } from "@/context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File } from "expo-file-system";
 import * as Notifications from "expo-notifications";
@@ -15,12 +17,15 @@ import { restoreTaskReminders } from "../lib/reminders";
 
 const Settings = () => {
   const { session, signOut } = useContext(AuthContext);
+  const { theme, toggle } = useContext(ThemeContext);
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [offlineCount, setOfflineCount] = useState(0);
   const [offlineSize, setOfflineSize] = useState(0);
+
+  const colors = theme === "dark" ? darkTheme : lightTheme;
 
   useEffect(() => {
     const loadingSettings = async () => {
@@ -132,10 +137,12 @@ const Settings = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View style={styles.row}>
-          <Text style={styles.label}>Herinneringen</Text>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Herinneringen
+          </Text>
 
           <Switch
             value={remindersEnabled}
@@ -146,25 +153,54 @@ const Settings = () => {
           />
         </View>
       </View>
-      <Text style={styles.sectionTitle}>Opslag</Text>
 
-      <View style={styles.card}>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        Uiterlijk
+      </Text>
+
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View style={styles.row}>
-          <Text style={styles.label}>Offline kopieën</Text>
-          <Text style={styles.value}>{offlineCount}</Text>
+          <View style={{ gap: 4 }}>
+            <Text style={[styles.label, { color: colors.text }]}>Thema</Text>
+
+            <Text style={{ color: colors.text, fontSize: 13 }}>
+              {theme === "dark" ? "Donker" : "Licht"}
+            </Text>
+          </View>
+
+          <Switch
+            value={theme === "dark"}
+            onValueChange={() => toggle()}
+            trackColor={{ false: "#CBD5E1", true: "#A9CDB8" }}
+            thumbColor={theme === "dark" ? "#37654F" : "#F1F5F9"}
+          />
+        </View>
+      </View>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>Opslag</Text>
+
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <View style={styles.row}>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Offline kopieën
+          </Text>
+          <Text style={[styles.value, { color: colors.text }]}>
+            {offlineCount}
+          </Text>
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.label}>Gebruikte ruimte</Text>
-          <Text style={styles.value}>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Gebruikte ruimte
+          </Text>
+          <Text style={[styles.value, { color: colors.text }]}>
             {(offlineSize / 1024 / 1024).toFixed(2)} MB
           </Text>
         </View>
       </View>
-      <Text style={styles.sectionTitle}>Account</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>Account</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>E-mailadres</Text>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <Text style={[styles.label, { color: colors.text }]}>E-mailadres</Text>
         <Text style={styles.email}>{session?.user.email}</Text>
 
         <Pressable style={styles.logoutButton} onPress={signOut}>

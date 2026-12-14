@@ -1,7 +1,10 @@
 import CategoryCard from "@/components/CategoryCard";
 import DocumentItem from "@/components/DocumentItem";
+import { darkTheme, lightTheme } from "@/constants/theme";
 import { AuthContext } from "@/context/AuthContext";
+import { ThemeContext } from "@/context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
@@ -22,7 +25,6 @@ import {
   getDocuments,
   uploadDocument,
 } from "../../lib/documents";
-import  Constants  from "expo-constants";
 interface SelectedDocument {
   name: string;
   uri: string;
@@ -38,6 +40,7 @@ interface StoredDocument {
 
 const Documents = () => {
   const { session } = useContext(AuthContext);
+  const { theme } = useContext(ThemeContext);
   const [document, setDocument] = useState<SelectedDocument | null>(null);
   const [documents, setDocuments] = useState<StoredDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,9 +52,10 @@ const Documents = () => {
   const [showCategories, setShowCategories] = useState(false);
   const [selectedImage, setSelectedImage] =
     useState<ImagePicker.ImagePickerAsset | null>(null);
-
   const [savingImage, setSavingImage] = useState(false);
   const userId = session?.user.id;
+
+  const colors = theme === "dark" ? darkTheme : lightTheme;
 
   useFocusEffect(
     useCallback(() => {
@@ -340,19 +344,18 @@ const Documents = () => {
   if (selectedImage) {
     return (
       <ScrollView
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ padding: 24, gap: 16 }}
       >
-        <Text style={styles.title}>Foto controleren</Text>
-
+        <Text style={[styles.title, { color: colors.text }]}>
+          Foto controleren
+        </Text>
         <Image
           source={{ uri: selectedImage.uri }}
           style={styles.preview}
           resizeMode="contain"
         />
-
-        <Text>Categorie: {category}</Text>
-
+        <Text style={{ color: colors.text }}>Categorie: {category}</Text>
         <Pressable
           style={[styles.saveButton, savingImage && styles.disabledButton]}
           onPress={saveImage}
@@ -362,7 +365,6 @@ const Documents = () => {
             {savingImage ? "Opslaan..." : "Foto opslaan"}
           </Text>
         </Pressable>
-
         <Pressable
           style={[styles.cancelButton, savingImage && styles.disabledButton]}
           onPress={() => setSelectedImage(null)}
@@ -370,16 +372,20 @@ const Documents = () => {
         >
           <Text style={styles.cancelButtonText}>Annuleren</Text>
         </Pressable>
-
-        {message !== "" && <Text>{message}</Text>}
+        {message !== "" && (
+          <Text style={{ color: colors.text }}>{message}</Text>
+        )}
       </ScrollView>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Mijn documenten</Text>
-      <Text>Mijn mappen</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>
+        Mijn documenten
+      </Text>
+
+      <Text style={{ color: colors.text }}>Mijn mappen</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {["Factuur", "Studie", "Persoonlijk", "Overig"].map((option) => (
           <CategoryCard
@@ -403,7 +409,13 @@ const Documents = () => {
         </Text>
       </Pressable>
 
-      <Text style={{ fontSize: 18, fontWeight: "700" }}>
+      <Text
+        style={{
+          fontSize: 18,
+          fontWeight: "700",
+          color: colors.text,
+        }}
+      >
         {filterCategory === "Recent"
           ? "Recente documenten"
           : filterCategory === "Alle"
@@ -437,13 +449,14 @@ const Documents = () => {
         )}
         ListFooterComponent={
           <View style={{ gap: 12, paddingVertical: 16 }}>
-            <Text>Categorie voor het nieuwe document</Text>
-
+            <Text style={{ color: colors.text }}>
+              Categorie voor het nieuwe document
+            </Text>
             <Pressable
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.card }]}
               onPress={() => setShowCategories(!showCategories)}
             >
-              <Text>{category} ▾</Text>
+              <Text style={{ color: colors.text }}>{category} ▾</Text>
             </Pressable>
 
             {showCategories && (
@@ -452,13 +465,13 @@ const Documents = () => {
                   (option) => (
                     <Pressable
                       key={option}
-                      style={styles.input}
+                      style={[styles.input, { backgroundColor: colors.card }]}
                       onPress={() => {
                         setCategory(option);
                         setShowCategories(false);
                       }}
                     >
-                      <Text>{option}</Text>
+                      <Text style={{ color: colors.text }}>{option}</Text>
                     </Pressable>
                   ),
                 )}
@@ -492,19 +505,29 @@ const Documents = () => {
 
             {document && (
               <View>
-                <Text>Geselecteerd bestand:</Text>
-                <Text>{document.name}</Text>
+                <Text style={{ color: colors.text }}>
+                  Geselecteerd bestand:
+                </Text>
+                <Text style={{ color: colors.text }}>{document.name}</Text>
               </View>
             )}
 
-            {message !== "" && <Text>{message}</Text>}
+            {message !== "" && (
+              <Text style={{ color: colors.text }}>{message}</Text>
+            )}
 
-            {listError && <Text>{listError}</Text>}
+            {listError && (
+              <Text style={{ color: theme === "dark" ? "#E88B8B" : "#B91C1C" }}>
+                {listError}
+              </Text>
+            )}
           </View>
         }
         ListEmptyComponent={
           !loading && !listError ? (
-            <Text>Je hebt nog geen documenten.</Text>
+            <Text style={{ color: colors.text }}>
+              Je hebt nog geen documenten.
+            </Text>
           ) : undefined
         }
       />

@@ -1,9 +1,11 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
+import { ThemeContext } from "@/context/ThemeContext";
+import Constants from "expo-constants";
 import { Link } from "expo-router";
 import { useContext, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SubjectsContext } from "../../context/SubjectsContext";
 import { TasksContext } from "../../context/TasksContext";
-import Constants  from "expo-constants";
 const formatDate = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -15,9 +17,12 @@ const formatDate = (date: Date) => {
 const Planner = () => {
   const { tasks, loading, error, reload } = useContext(TasksContext);
   const { subjects } = useContext(SubjectsContext);
+  const { theme } = useContext(ThemeContext);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
   const [selectedDay, setSelectedDay] = useState(() => new Date());
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
-
+  const [activeButton, setActiveButton] = useState<
+    "previous" | "today" | "next">("today");
   const year = selectedDay.getFullYear();
   const month = String(selectedDay.getMonth() + 1).padStart(2, "0");
   const day = String(selectedDay.getDate()).padStart(2, "0");
@@ -52,8 +57,8 @@ const Planner = () => {
     return task.due_date === date;
   });
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Planner</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>Planner</Text>
       <View style={styles.viewSelector}>
         <Pressable
           style={[
@@ -89,15 +94,21 @@ const Planner = () => {
           </Text>
         </Pressable>
       </View>
-      <Text style={styles.dateLabel}>
+      <Text style={[styles.dateLabel, { color: colors.text }]}>
         {viewMode === "week"
           ? `${weekStartDate} t/m ${weekEndDate}`
           : `${day}/${month}/${year}`}
       </Text>
       <View style={styles.navigation}>
         <Pressable
-          style={styles.navigationButton}
-          onPress={() => changeDay(viewMode === "week" ? -7 : -1)}
+          style={[
+            styles.navigationButton,
+            activeButton === "previous" && styles.navigationActive,
+          ]}
+          onPress={() => {
+            setActiveButton("previous");
+            changeDay(viewMode === "week" ? -7 : -1);
+          }}
         >
           <Text style={styles.navigationText}>
             {viewMode === "week" ? "‹ Vorige week" : "‹ Vorige dag"}
@@ -105,8 +116,14 @@ const Planner = () => {
         </Pressable>
 
         <Pressable
-          style={styles.todayButton}
-          onPress={() => setSelectedDay(new Date())}
+          style={[
+            styles.navigationButton,
+            activeButton === "today" && styles.navigationActive,
+          ]}
+          onPress={() => {
+            setActiveButton("today");
+            setSelectedDay(new Date());
+          }}
         >
           <Text style={styles.navigationText}>
             {viewMode === "week" ? "Deze week" : "Vandaag"}
@@ -114,8 +131,14 @@ const Planner = () => {
         </Pressable>
 
         <Pressable
-          style={styles.navigationButton}
-          onPress={() => changeDay(viewMode === "week" ? 7 : 1)}
+          style={[
+            styles.navigationButton,
+            activeButton === "next" && styles.navigationActive,
+          ]}
+          onPress={() => {
+            setActiveButton("next");
+            changeDay(viewMode === "week" ? 7 : 1);
+          }}
         >
           <Text style={styles.navigationText}>
             {viewMode === "week" ? "Volgende week ›" : "Volgende dag ›"}
@@ -123,8 +146,9 @@ const Planner = () => {
         </Pressable>
       </View>
 
-      {loading && <Text>Even laden...</Text>}
-      {error && <Text>{error}</Text>}
+      {loading && <Text style={{ color: colors.text }}>Even laden...</Text>}
+
+      {error && <Text style={{ color: "#E88B8B" }}>{error}</Text>}
       <Link href="/tasks/new" asChild>
         <Pressable style={styles.addButton}>
           <Text style={styles.addButtonText}>+ Taak toevoegen</Text>
@@ -149,43 +173,65 @@ const Planner = () => {
               }}
               asChild
             >
-              <Pressable style={styles.task}>
+              <Pressable
+                style={{
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor: theme === "dark" ? "#405248" : "#E2E8E4",
+                  borderRadius: 14,
+                  padding: 14,
+                  marginBottom: 10,
+                  gap: 6,
+                }}
+              >
                 <View style={styles.taskHeader}>
                   <Text style={styles.taskCategory}>{item.category}</Text>
-                  <Text style={styles.taskStatus}>
+                  <Text style={[styles.taskStatus, { color: colors.text }]}>
                     {item.done ? "☑ Voltooid" : "Nog te doen"}
                   </Text>
                 </View>
                 <View style={styles.taskTitleRow}>
                   <Text
-                    style={[styles.taskTitle, item.done && styles.taskDone]}
+                    style={[
+                      styles.taskTitle,
+                      item.done && styles.taskDone,
+                      { color: colors.text },
+                    ]}
                   >
                     {item.title}
                   </Text>
 
-                  <Text style={styles.arrow}>›</Text>
+                  <Text style={[styles.arrow, { color: colors.text }]}>›</Text>
                 </View>
 
-                {subject && <Text style={styles.taskInfo}>{subject.name}</Text>}
+                {subject && (
+                  <Text style={[styles.taskInfo, { color: colors.text }]}>
+                    {subject.name}
+                  </Text>
+                )}
 
                 {viewMode === "week" && item.due_date && (
-                  <Text style={styles.taskInfo}>Datum: {item.due_date}</Text>
+                  <Text style={[styles.taskInfo, { color: colors.text }]}>
+                    Datum: {item.due_date}
+                  </Text>
                 )}
 
                 {item.due_time && (
-                  <Text style={styles.taskInfo}>
+                  <Text style={[styles.taskInfo, { color: colors.text }]}>
                     Tijd: {item.due_time.slice(0, 5)}
                   </Text>
                 )}
 
-                <Text style={styles.taskInfo}>Prioriteit: {item.priority}</Text>
+                <Text style={[styles.taskInfo, { color: colors.text }]}>
+                  Prioriteit: {item.priority}
+                </Text>
               </Pressable>
             </Link>
           );
         }}
         ListEmptyComponent={
           !loading && !error ? (
-            <Text>
+            <Text style={{ color: colors.text }}>
               {viewMode === "week"
                 ? "Geen taken in deze week."
                 : "Geen taken op deze dag."}
@@ -327,6 +373,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#37654F",
     textAlign: "center",
+  },
+  navigationActive: {
+    backgroundColor: "#E3EFE7",
   },
   taskTitleRow: {
     flexDirection: "row",

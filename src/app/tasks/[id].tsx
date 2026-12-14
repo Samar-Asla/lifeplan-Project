@@ -1,4 +1,6 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
 import { TasksContext } from "@/context/TasksContext";
+import { ThemeContext } from "@/context/ThemeContext";
 import { restoreTaskReminders } from "@/lib/reminders";
 import { deleteTask } from "@/lib/tasks";
 import { router, useLocalSearchParams } from "expo-router";
@@ -9,12 +11,15 @@ const TaskDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, loading, error, reload, changeTaskDone } =
     useContext(TasksContext);
+  const { theme } = useContext(ThemeContext);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
   const task = tasks.find((item) => item.id.toString() === id);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
+
   const handleDelete = async () => {
     if (!task || deleting || updating) {
       return;
@@ -73,7 +78,7 @@ const TaskDetails = () => {
   if (loading) {
     return (
       <View style={styles.container}>
-        <Text>Even laden...</Text>
+        <Text style={{ color: colors.text }}>Even laden...</Text>
       </View>
     );
   }
@@ -81,46 +86,118 @@ const TaskDetails = () => {
   if (!task) {
     return (
       <View style={styles.container}>
-        <Text>{error ? error : "Taak niet gevonden."}</Text>
+        <Text style={{ color: colors.text }}>
+          {error ? error : "Taak niet gevonden."}
+        </Text>
       </View>
     );
   }
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{task.title}</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>{task.title}</Text>
 
       {task.description && (
-        <Text style={styles.description}>{task.description}</Text>
+        <Text style={[styles.description, { color: colors.text }]}>
+          {task.description}
+        </Text>
       )}
 
-      <View style={styles.infoCard}>
+      <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
         <View style={styles.infoRow}>
-          <Text style={styles.label}>Categorie</Text>
-          <Text style={styles.value}>{task.category}</Text>
+          <Text
+            style={[
+              styles.label,
+              { color: theme === "dark" ? "#A9B5AD" : "#647169" },
+            ]}
+          >
+            Categorie
+          </Text>
+          <Text
+            style={[
+              styles.value,
+              { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+            ]}
+          >
+            {task.category}
+          </Text>
         </View>
 
         <View style={styles.infoRow}>
-          <Text style={styles.label}>Prioriteit</Text>
-          <Text style={styles.value}>{task.priority}</Text>
+          <Text
+            style={[
+              styles.label,
+              { color: theme === "dark" ? "#A9B5AD" : "#647169" },
+            ]}
+          >
+            Prioriteit
+          </Text>
+          <Text
+            style={[
+              styles.value,
+              { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+            ]}
+          >
+            {task.priority}
+          </Text>
         </View>
 
         {task.due_date && (
           <View style={styles.infoRow}>
-            <Text style={styles.label}>Datum</Text>
-            <Text style={styles.value}>{task.due_date}</Text>
+            <Text
+              style={[
+                styles.label,
+                { color: theme === "dark" ? "#A9B5AD" : "#647169" },
+              ]}
+            >
+              Datum
+            </Text>
+            <Text
+              style={[
+                styles.value,
+                { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+              ]}
+            >
+              {task.due_date}
+            </Text>
           </View>
         )}
 
         {task.due_time && (
           <View style={styles.infoRow}>
-            <Text style={styles.label}>Tijd</Text>
-            <Text style={styles.value}>{task.due_time.slice(0, 5)}</Text>
+            <Text
+              style={[
+                styles.label,
+                { color: theme === "dark" ? "#A9B5AD" : "#647169" },
+              ]}
+            >
+              Tijd
+            </Text>
+            <Text
+              style={[
+                styles.value,
+                { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+              ]}
+            >
+              {task.due_time.slice(0, 5)}
+            </Text>
           </View>
         )}
 
         <View style={styles.infoRow}>
-          <Text style={styles.label}>Status</Text>
-          <Text style={styles.value}>
+          <Text
+            style={[
+              styles.label,
+              { color: theme === "dark" ? "#A9B5AD" : "#647169" },
+            ]}
+          >
+            Status
+          </Text>
+          <Text
+            style={[
+              styles.value,
+              { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+            ]}
+          >
             {task.done ? "☑ Voltooid" : "Nog te doen"}
           </Text>
         </View>
@@ -139,7 +216,16 @@ const TaskDetails = () => {
         </Text>
       </Pressable>
 
-      {statusError && <Text style={styles.error}>{statusError}</Text>}
+      {statusError && (
+        <Text
+          style={[
+            styles.error,
+            { color: theme === "dark" ? "#E88B8B" : "#B91C1C" },
+          ]}
+        >
+          {statusError}
+        </Text>
+      )}
       <Pressable
         style={styles.deleteButton}
         onPress={() => setShowDeleteConfirm(true)}
@@ -149,15 +235,17 @@ const TaskDetails = () => {
       </Pressable>
 
       {showDeleteConfirm && (
-        <View style={styles.confirmBox}>
-          <Text>Wil je deze taak definitief verwijderen?</Text>
+        <View style={[styles.confirmBox, { backgroundColor: colors.card }]}>
+          <Text style={{ color: colors.text }}>
+            Wil je deze taak definitief verwijderen?
+          </Text>
 
           <Pressable
             style={styles.cancelButton}
             onPress={() => setShowDeleteConfirm(false)}
             disabled={deleting}
           >
-            <Text>Annuleren</Text>
+            <Text style={{ color: "#37654F" }}>Annuleren</Text>
           </Pressable>
 
           <Pressable
@@ -172,7 +260,16 @@ const TaskDetails = () => {
         </View>
       )}
 
-      {deleteError && <Text style={styles.error}>{deleteError}</Text>}
+      {deleteError && (
+        <Text
+          style={[
+            styles.error,
+            { color: theme === "dark" ? "#E88B8B" : "#B91C1C" },
+          ]}
+        >
+          {deleteError}
+        </Text>
+      )}
     </View>
   );
 };

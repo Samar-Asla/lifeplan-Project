@@ -1,5 +1,7 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
 import { AuthContext } from "@/context/AuthContext";
 import { TasksContext } from "@/context/TasksContext";
+import { ThemeContext } from "@/context/ThemeContext";
 import {
   deleteDocument,
   downloadDocumentForOffline,
@@ -35,6 +37,7 @@ const DocumentDetails = () => {
   const { session } = useContext(AuthContext);
   const { tasks } = useContext(TasksContext);
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { theme } = useContext(ThemeContext);
   const [document, setDocument] = useState<LocalDocument | null>(null);
   const [category, setCategory] = useState("");
   const [offlineAvailable, setOfflineAvailable] = useState(false);
@@ -46,6 +49,8 @@ const DocumentDetails = () => {
   const [showTasks, setShowTasks] = useState(false);
   const [savingLink, setSavingLink] = useState(false);
   const [linkMessage, setLinkMessage] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const colors = theme === "dark" ? darkTheme : lightTheme;
 
   useEffect(() => {
     let cancelled = false;
@@ -221,24 +226,6 @@ const DocumentDetails = () => {
     router.back();
   };
 
-  const confirmDelete = () => {
-    Alert.alert(
-      "Document verwijderen",
-      "Wil je dit document definitief uit je account en van dit toestel verwijderen?",
-      [
-        {
-          text: "Annuleren",
-          style: "cancel",
-        },
-        {
-          text: "Verwijderen",
-          style: "destructive",
-          onPress: handleDelete,
-        },
-      ],
-    );
-  };
-
   const selectedTask = tasks.find((task) => task.id === selectedTaskId);
   const saveTaskLink = async () => {
     if (savingLink || opening || deleting || !session) {
@@ -283,37 +270,47 @@ const DocumentDetails = () => {
   };
   if (loading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator />
+      <View
+        style={[
+          styles.container,
+          { flex: 1, backgroundColor: colors.background },
+        ]}
+      >
+        <ActivityIndicator color={colors.text} />
       </View>
     );
   }
 
   return (
     <ScrollView
-      style={{ flex: 1 }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
       {document && (
         <>
-          <Text style={styles.title}>{document.name}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {document.name}
+          </Text>
+
           {category !== "" && (
-            <Text>
+            <Text style={{ color: colors.text }}>
               Categorie: {category === "Factuur" ? "Facturen" : category}
             </Text>
           )}
-          <Text>
+
+          <Text style={{ color: colors.text }}>
             Offline kopie:{" "}
             {offlineAvailable ? "Beschikbaar" : "Niet beschikbaar"}
           </Text>
-          <Text>Gekoppelde taak</Text>
+
+          <Text style={{ color: colors.text }}>Gekoppelde taak</Text>
           <Pressable
-            style={styles.taskSelector}
+            style={[styles.taskSelector, { backgroundColor: colors.card }]}
             onPress={() => setShowTasks(!showTasks)}
             disabled={opening || deleting || savingLink}
           >
-            <Text style={styles.taskSelectorText}>
+            <Text style={[styles.taskSelectorText, { color: colors.text }]}>
               {selectedTask ? selectedTask.title : "Geen Taak"} ▾
             </Text>
 
@@ -325,7 +322,7 @@ const DocumentDetails = () => {
                     setShowTasks(false);
                   }}
                 >
-                  <Text>Geen taak</Text>
+                  <Text style={{ color: colors.text }}>Geen taak</Text>
                 </Pressable>
                 {tasks.map((task) => (
                   <Pressable
@@ -335,7 +332,7 @@ const DocumentDetails = () => {
                       setShowTasks(false);
                     }}
                   >
-                    <Text>{task.title}</Text>
+                    <Text style={{ color: colors.text }}>{task.title}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -353,8 +350,9 @@ const DocumentDetails = () => {
               {savingLink ? "Opslaan..." : "Koppeling opslaan"}
             </Text>
           </Pressable>
-          {linkMessage !== "" && <Text>{linkMessage}</Text>}
-
+          {linkMessage !== "" && (
+            <Text style={{ color: colors.text }}>{linkMessage}</Text>
+          )}
           {selectedTask && (
             <Pressable
               style={[
@@ -390,7 +388,7 @@ const DocumentDetails = () => {
               styles.deleteButton,
               (opening || deleting || savingLink) && styles.disabledButton,
             ]}
-            onPress={confirmDelete}
+            onPress={() => setShowDeleteConfirm(true)}
             disabled={opening || deleting || savingLink}
           >
             <Text style={styles.deleteButtonText}>
@@ -399,8 +397,42 @@ const DocumentDetails = () => {
           </Pressable>
         </>
       )}
+      {showDeleteConfirm && (
+        <View style={[styles.confirmBox, { backgroundColor: colors.card }]}>
+          <Text style={{ color: colors.text }}>
+            Wil je dit document definitief uit je account en van dit toestel
+            verwijderen?
+          </Text>
 
-      {error && <Text style={styles.error}>{error}</Text>}
+          <Pressable
+            style={styles.secondaryButton}
+            onPress={() => setShowDeleteConfirm(false)}
+            disabled={deleting || opening || savingLink}
+          >
+            <Text style={styles.secondaryButtonText}>Annuleren</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.deleteButton}
+            onPress={handleDelete}
+            disabled={deleting || opening || savingLink}
+          >
+            <Text style={styles.deleteButtonText}>
+              {deleting ? "Verwijderen..." : "Ja, verwijderen"}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+      {error && (
+        <Text
+          style={[
+            styles.error,
+            { color: theme === "dark" ? "#E88B8B" : "#B91C1C" },
+          ]}
+        >
+          {error}
+        </Text>
+      )}
     </ScrollView>
   );
 };
@@ -474,6 +506,13 @@ const styles = StyleSheet.create({
   taskSelectorText: {
     fontSize: 16,
     color: "#25332D",
+  },
+  confirmBox: {
+    padding: 16,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: "#CBD8CF",
+    borderRadius: 12,
   },
 });
 

@@ -1,5 +1,7 @@
+import { darkTheme, lightTheme } from "@/constants/theme";
 import { AuthContext } from "@/context/AuthContext";
 import { SubjectsContext } from "@/context/SubjectsContext";
+import { ThemeContext } from "@/context/ThemeContext";
 import Constants from "expo-constants";
 import { Link } from "expo-router";
 import { useContext, useState } from "react";
@@ -11,9 +13,13 @@ const MyDay = () => {
     useContext(TasksContext);
   const { session } = useContext(AuthContext);
   const { subjects } = useContext(SubjectsContext);
+  const { theme } = useContext(ThemeContext);
   const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
   const [taskError, setTaskError] = useState<string | null>(null);
   const [showAllToday, setShowAllToday] = useState(false);
+
+  const colors = theme === "dark" ? darkTheme : lightTheme;
+
   const name = session?.user.user_metadata.name;
   const today = new Date();
   const displayDate = today.toLocaleDateString("nl-BE", {
@@ -100,20 +106,28 @@ const MyDay = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>LifePlan</Text>
+        <Text style={[styles.title, { color: colors.text }]}>LifePlan</Text>
 
-        <Link href="/settings" style={styles.settingsLink}>
+        <Link
+          href="/settings"
+          style={[
+            styles.settingsLink,
+            { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+          ]}
+        >
           ⚙ Instellingen
         </Link>
       </View>
 
-      <Text style={styles.subtitle}>
+      <Text style={[styles.subtitle, { color: colors.text }]}>
         {greeting}
         {name ? `, ${name}` : ""}!
       </Text>
-      <Text style={styles.dateText}>{displayDate}</Text>
+      <Text style={[styles.dateText, { color: colors.text }]}>
+        {displayDate}
+      </Text>
 
       <View style={styles.summaryGrid}>
         <View style={[styles.summaryCard, { backgroundColor: "#E3EFE7" }]}>
@@ -141,17 +155,22 @@ const MyDay = () => {
       </View>
 
       <View style={styles.todayHeader}>
-        <Text style={styles.sectionTitle}>Vandaag</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Vandaag
+        </Text>
 
         {todayTasks.length > 1 && (
-          <Pressable onPress={() => setShowAllToday(!showAllToday)}>
+          <Pressable
+            style={styles.showAllButton}
+            onPress={() => setShowAllToday(!showAllToday)}
+          >
             <Text style={styles.showAllText}>
-              {showAllToday ? "Toon minder" : "Toon alles"}
+              {showAllToday ? "Toon minder ▴" : "Toon alles ▾"}
             </Text>
           </Pressable>
         )}
       </View>
-      {loading && <Text>Even laden...</Text>}
+      {loading && <Text style={{ color: colors.text }}>Even laden...</Text>}
       {error && <Text>{error}</Text>}
       {taskError && <Text style={{ color: "#B91C1C" }}>{taskError}</Text>}
 
@@ -168,7 +187,14 @@ const MyDay = () => {
               disabled={updatingTaskId !== null || loading}
               style={styles.checkbox}
             >
-              <Text style={styles.checkboxText}>{item.done ? "☑" : "☐"}</Text>
+              <Text
+                style={[
+                  styles.checkboxText,
+                  { color: theme === "dark" ? "#A9CDB8" : "#37654F" },
+                ]}
+              >
+                {item.done ? "☑" : "☐"}
+              </Text>
             </Pressable>
 
             <Link
@@ -181,12 +207,16 @@ const MyDay = () => {
               <Pressable style={styles.taskLink}>
                 <View style={styles.taskInfo}>
                   <Text
-                    style={[styles.taskTitle, item.done && styles.taskDone]}
+                    style={[
+                      styles.taskTitle,
+                      item.done && styles.taskDone,
+                      { color: colors.text },
+                    ]}
                   >
                     {item.title}
                   </Text>
                   {item.category === "Studie" && item.subject_id !== null && (
-                    <Text style={styles.taskSubject}>
+                    <Text style={[styles.taskSubject, { color: colors.text }]}>
                       {
                         subjects.find(
                           (subject) => subject.id === item.subject_id,
@@ -195,7 +225,7 @@ const MyDay = () => {
                     </Text>
                   )}
                   {item.due_time && (
-                    <Text style={styles.taskTime}>
+                    <Text style={[styles.taskTime, { color: colors.text }]}>
                       {item.due_time.slice(0, 5)}
                     </Text>
                   )}
@@ -208,10 +238,14 @@ const MyDay = () => {
         )}
         ListFooterComponent={
           <View style={styles.deadlinesSection}>
-            <Text style={styles.sectionTitle}>Aankomende deadline</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Aankomende deadline
+            </Text>
 
             {nearestDeadline.length === 0 ? (
-              <Text>Geen deadlines binnenkort.</Text>
+              <Text style={{ color: colors.text }}>
+                Geen deadlines binnenkort.
+              </Text>
             ) : (
               nearestDeadline.map((task) => (
                 <Link
@@ -222,17 +256,35 @@ const MyDay = () => {
                   }}
                   asChild
                 >
-                  <Pressable style={styles.deadlineCard}>
-                    <Text style={styles.taskTitle}>{task.title}</Text>
-                    <Text style={styles.taskTime}>{task.due_date}</Text>
+                  <Pressable
+                    style={{
+                      padding: 14,
+                      gap: 6,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: "#CBD5E1",
+                      backgroundColor: colors.card,
+                    }}
+                  >
+                    <Text style={[styles.taskTitle, { color: colors.text }]}>
+                      {task.title}
+                    </Text>
+
+                    <Text style={[styles.taskTime, { color: colors.text }]}>
+                      {task.due_date}
+                    </Text>
                   </Pressable>
                 </Link>
               ))
             )}
 
             <View style={styles.progressSection}>
-              <Text style={styles.sectionTitle}>Studievoortgang</Text>
-              <Text style={styles.taskTime}>{studyProgress}% voltooid</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                Studievoortgang
+              </Text>
+              <Text style={[styles.taskTime, { color: colors.text }]}>
+                {studyProgress}% voltooid
+              </Text>
 
               <View style={styles.progressTrack}>
                 <View
@@ -243,7 +295,9 @@ const MyDay = () => {
           </View>
         }
         ListEmptyComponent={
-          !loading && !error ? <Text>Geen taken voor vandaag.</Text> : undefined
+          !loading && !error ? (
+            <Text style={{ color: colors.text }}>Geen taken voor vandaag.</Text>
+          ) : undefined
         }
       />
       <Link href="/tasks/new" asChild>
@@ -417,11 +471,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
+  showAllButton: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: "#E3EFE7",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   showAllText: {
     fontSize: 13,
     fontWeight: "600",
     color: "#37654F",
-    paddingVertical: 8,
   },
 });
 
