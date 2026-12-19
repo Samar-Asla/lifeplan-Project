@@ -10,8 +10,8 @@ import {
 } from "@/lib/documents";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File } from "expo-file-system";
-import { router, useLocalSearchParams } from "expo-router";
-import { useContext, useEffect, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -51,6 +51,12 @@ const DocumentDetails = () => {
   const [linkMessage, setLinkMessage] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const colors = theme === "dark" ? darkTheme : lightTheme;
+
+  useFocusEffect(
+    useCallback(() => {
+      setLinkMessage("");
+    }, []),
+  );
 
   useEffect(() => {
     let cancelled = false;

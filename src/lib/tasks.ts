@@ -10,16 +10,20 @@ export const addTask = (
   category: string = "Studie",
   priority: string = "Middel",
 ) => {
-  return supabase.from("tasks").insert({
-    title: title.trim(),
-    subject_id: subjectId,
-    description: description.trim(),
-    due_date: dueDate.trim() === "" ? null : dueDate.trim(),
-    due_time: dueTime.trim() === "" ? null : dueTime.trim(),
-    reminder_minutes: reminderMinutes,
-    category: category,
-    priority: priority,
-  });
+  return supabase
+    .from("tasks")
+    .insert({
+      title: title.trim(),
+      subject_id: subjectId,
+      description: description.trim(),
+      due_date: dueDate.trim() === "" ? null : dueDate.trim(),
+      due_time: dueTime.trim() === "" ? null : dueTime.trim(),
+      reminder_minutes: reminderMinutes,
+      category: category,
+      priority: priority,
+    })
+    .select("id")
+    .single();
 };
 
 export const getTasks = () => {

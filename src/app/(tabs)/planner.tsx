@@ -1,11 +1,13 @@
+import TaskItem from "@/components/TaskItem";
 import { darkTheme, lightTheme } from "@/constants/theme";
 import { ThemeContext } from "@/context/ThemeContext";
 import Constants from "expo-constants";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useContext, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SubjectsContext } from "../../context/SubjectsContext";
 import { TasksContext } from "../../context/TasksContext";
+
 const formatDate = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -22,7 +24,8 @@ const Planner = () => {
   const [selectedDay, setSelectedDay] = useState(() => new Date());
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
   const [activeButton, setActiveButton] = useState<
-    "previous" | "today" | "next">("today");
+    "previous" | "today" | "next"
+  >("today");
   const year = selectedDay.getFullYear();
   const month = String(selectedDay.getMonth() + 1).padStart(2, "0");
   const day = String(selectedDay.getDate()).padStart(2, "0");
@@ -166,67 +169,17 @@ const Planner = () => {
           );
 
           return (
-            <Link
-              href={{
-                pathname: "/tasks/[id]",
-                params: { id: String(item.id) },
-              }}
-              asChild
-            >
-              <Pressable
-                style={{
-                  backgroundColor: colors.card,
-                  borderWidth: 1,
-                  borderColor: theme === "dark" ? "#405248" : "#E2E8E4",
-                  borderRadius: 14,
-                  padding: 14,
-                  marginBottom: 10,
-                  gap: 6,
-                }}
-              >
-                <View style={styles.taskHeader}>
-                  <Text style={styles.taskCategory}>{item.category}</Text>
-                  <Text style={[styles.taskStatus, { color: colors.text }]}>
-                    {item.done ? "☑ Voltooid" : "Nog te doen"}
-                  </Text>
-                </View>
-                <View style={styles.taskTitleRow}>
-                  <Text
-                    style={[
-                      styles.taskTitle,
-                      item.done && styles.taskDone,
-                      { color: colors.text },
-                    ]}
-                  >
-                    {item.title}
-                  </Text>
-
-                  <Text style={[styles.arrow, { color: colors.text }]}>›</Text>
-                </View>
-
-                {subject && (
-                  <Text style={[styles.taskInfo, { color: colors.text }]}>
-                    {subject.name}
-                  </Text>
-                )}
-
-                {viewMode === "week" && item.due_date && (
-                  <Text style={[styles.taskInfo, { color: colors.text }]}>
-                    Datum: {item.due_date}
-                  </Text>
-                )}
-
-                {item.due_time && (
-                  <Text style={[styles.taskInfo, { color: colors.text }]}>
-                    Tijd: {item.due_time.slice(0, 5)}
-                  </Text>
-                )}
-
-                <Text style={[styles.taskInfo, { color: colors.text }]}>
-                  Prioriteit: {item.priority}
-                </Text>
-              </Pressable>
-            </Link>
+            <TaskItem
+              task={item}
+              subjectName={subject?.name}
+              showDate={viewMode === "week"}
+              onPress={() =>
+                router.push({
+                  pathname: "/tasks/[id]",
+                  params: { id: item.id.toString() },
+                })
+              }
+            />
           );
         }}
         ListEmptyComponent={
@@ -276,48 +229,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#FFFFFF",
   },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  task: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8E4",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 10,
-    gap: 6,
-  },
-  taskHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  taskCategory: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#37654F",
-    backgroundColor: "#E3EFE7",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  taskStatus: {
-    fontSize: 12,
-    color: "#526159",
-  },
-  taskTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#25332D",
-  },
-  taskDone: {
-    textDecorationLine: "line-through",
-    color: "#526159",
-  },
-  taskInfo: {
-    fontSize: 13,
-    color: "#647169",
-  },
   viewSelector: {
     flexDirection: "row",
     backgroundColor: "#E3EFE7",
@@ -357,17 +268,6 @@ const styles = StyleSheet.create({
     borderColor: "#D5E1D9",
     borderRadius: 10,
   },
-  todayButton: {
-    flex: 1,
-    minHeight: 48,
-    padding: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#E3EFE7",
-    borderWidth: 1,
-    borderColor: "#D5E1D9",
-    borderRadius: 10,
-  },
   navigationText: {
     fontSize: 12,
     fontWeight: "600",
@@ -382,10 +282,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  arrow: {
-    fontSize: 24,
-    color: "#647169",
   },
 });
 export default Planner;

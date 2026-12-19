@@ -25,7 +25,7 @@ const ThemeProvider = ({ children }: { children: ReactNode }) => {
           setTheme(value);
         }
       } catch {
-        console.warn("Het thema kon niet worden geladen.");
+        console.log("Het thema kon niet worden geladen.");
       }
     };
 
@@ -39,7 +39,7 @@ const ThemeProvider = ({ children }: { children: ReactNode }) => {
       await AsyncStorage.setItem("theme", nextTheme);
       setTheme(nextTheme);
     } catch {
-      console.warn("Het thema kon niet worden opgeslagen.");
+      console.log("Het thema kon niet worden opgeslagen.");
     }
   };
 

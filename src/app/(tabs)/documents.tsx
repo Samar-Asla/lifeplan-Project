@@ -1,5 +1,7 @@
 import CategoryCard from "@/components/CategoryCard";
 import DocumentItem from "@/components/DocumentItem";
+import MessageBox from "@/components/MessageBox";
+import PhotoPreview from "@/components/PhotoPreview";
 import { darkTheme, lightTheme } from "@/constants/theme";
 import { AuthContext } from "@/context/AuthContext";
 import { ThemeContext } from "@/context/ThemeContext";
@@ -11,15 +13,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useContext, useState } from "react";
-import {
-  FlatList,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   getDocumentExtension,
   getDocuments,
@@ -343,39 +337,14 @@ const Documents = () => {
 
   if (selectedImage) {
     return (
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{ padding: 24, gap: 16 }}
-      >
-        <Text style={[styles.title, { color: colors.text }]}>
-          Foto controleren
-        </Text>
-        <Image
-          source={{ uri: selectedImage.uri }}
-          style={styles.preview}
-          resizeMode="contain"
-        />
-        <Text style={{ color: colors.text }}>Categorie: {category}</Text>
-        <Pressable
-          style={[styles.saveButton, savingImage && styles.disabledButton]}
-          onPress={saveImage}
-          disabled={savingImage}
-        >
-          <Text style={styles.saveButtonText}>
-            {savingImage ? "Opslaan..." : "Foto opslaan"}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[styles.cancelButton, savingImage && styles.disabledButton]}
-          onPress={() => setSelectedImage(null)}
-          disabled={savingImage}
-        >
-          <Text style={styles.cancelButtonText}>Annuleren</Text>
-        </Pressable>
-        {message !== "" && (
-          <Text style={{ color: colors.text }}>{message}</Text>
-        )}
-      </ScrollView>
+      <PhotoPreview
+        uri={selectedImage.uri}
+        category={category}
+        saving={savingImage}
+        message={message}
+        onSave={saveImage}
+        onCancel={() => setSelectedImage(null)}
+      />
     );
   }
 
@@ -384,7 +353,9 @@ const Documents = () => {
       <Text style={[styles.title, { color: colors.text }]}>
         Mijn documenten
       </Text>
-
+      {message !== "" && (
+        <MessageBox message={message} onClose={() => setMessage("")} />
+      )}
       <Text style={{ color: colors.text }}>Mijn mappen</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {["Factuur", "Studie", "Persoonlijk", "Overig"].map((option) => (
@@ -512,10 +483,6 @@ const Documents = () => {
               </View>
             )}
 
-            {message !== "" && (
-              <Text style={{ color: colors.text }}>{message}</Text>
-            )}
-
             {listError && (
               <Text style={{ color: theme === "dark" ? "#E88B8B" : "#B91C1C" }}>
                 {listError}
@@ -552,11 +519,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
   },
-  preview: {
-    width: "100%",
-    height: 180,
-  },
-
   actions: {
     flexDirection: "row",
     gap: 8,
@@ -574,50 +536,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
     color: "#25332D",
-  },
-  removePhoto: {
-    alignSelf: "flex-end",
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FEE2E2",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  removePhotoText: {
-    fontSize: 28,
-    color: "#B91C1C",
-  },
-  saveButton: {
-    minHeight: 50,
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#37654F",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  saveButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  cancelButton: {
-    minHeight: 50,
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#F1F5F2",
-    borderWidth: 1,
-    borderColor: "#CBD8CF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cancelButtonText: {
-    color: "#37654F",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  disabledButton: {
-    opacity: 0.5,
   },
   showAllButton: {
     alignSelf: "flex-end",

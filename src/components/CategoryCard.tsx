@@ -25,7 +25,7 @@ const CategoryCard = ({
       onPress={onPress}
     >
       <Text style={styles.title}>{title}</Text>
-      <Text>{count} documenten</Text>
+      <Text style={styles.count}>{count} documenten</Text>
     </Pressable>
   );
 };
@@ -42,10 +42,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: "700",
+    color: "#25332D",
+  },
+  count: {
+    color: "#25332D",
   },
   selected: {
-  borderColor: "#37654F",
-},
+    borderColor: "#37654F",
+  },
 });
 
 export default CategoryCard;

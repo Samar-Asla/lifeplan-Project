@@ -1,9 +1,10 @@
 import { darkTheme, lightTheme } from "@/constants/theme";
 import { ThemeContext } from "@/context/ThemeContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useContext, useState } from "react";
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -68,7 +69,7 @@ const NewTask = () => {
     try {
       const selectedSubjectId =
         category === "Studie" && subject ? subject.id : null;
-      const { error } = await addTask(
+      const { error, data } = await addTask(
         title,
         selectedSubjectId,
         description,
@@ -83,6 +84,12 @@ const NewTask = () => {
         setMessage(error.message);
         return;
       }
+
+      if (!data) {
+        setMessage("De taak is opgeslagen, maar kon niet worden geopend.");
+        reload();
+        return;
+      }
       reload();
       setTitle("");
       setDescription("");
@@ -91,7 +98,6 @@ const NewTask = () => {
       setPriority("Middel");
       setReminderEnabled(false);
       setShowReminderOptions(false);
-      let message = "Taak opgeslagen!";
 
       if (reminderEnabled) {
         try {
@@ -103,18 +109,20 @@ const NewTask = () => {
           );
 
           if (reminderError !== null) {
-            message = `Taak opgeslagen. ${reminderError}`;
-          } else {
-            message = "Taak opgeslagen en herinnering ingepland!";
+            Alert.alert("Taak opgeslagen", reminderError);
           }
-        } catch (error) {
-          console.error("Herinnering plannen mislukt:", error);
-          message =
-            "Taak opgeslagen, maar de herinnering kon niet worden ingepland.";
+        } catch {
+          Alert.alert(
+            "Taak opgeslagen",
+            "De herinnering kon niet worden ingepland.",
+          );
         }
       }
 
-      setMessage(message);
+      router.replace({
+        pathname: "/tasks/[id]",
+        params: { id: data.id.toString() },
+      });
     } catch {
       setMessage("De taak kon niet worden opgeslagen.");
     } finally {
