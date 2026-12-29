@@ -171,7 +171,11 @@ const MyDay = () => {
         )}
       </View>
       {loading && <Text style={{ color: colors.text }}>Even laden...</Text>}
-      {error && <Text>{error}</Text>}
+      {error && (
+        <Text style={{ color: theme === "dark" ? "#E88B8B" : "#B91C1C" }}>
+          {error}
+        </Text>
+      )}
       {taskError && <Text style={{ color: "#B91C1C" }}>{taskError}</Text>}
 
       <FlatList
@@ -200,7 +204,7 @@ const MyDay = () => {
             <Link
               href={{
                 pathname: "/tasks/[id]",
-                params: { id: item.id.toString() },
+                params: { id: item.id },
               }}
               asChild
             >
@@ -252,7 +256,7 @@ const MyDay = () => {
                   key={task.id}
                   href={{
                     pathname: "/tasks/[id]",
-                    params: { id: task.id.toString() },
+                    params: { id: task.id },
                   }}
                   asChild
                 >

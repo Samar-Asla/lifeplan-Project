@@ -79,14 +79,14 @@ const Study = () => {
       <FlatList
         style={{ flex: 1 }}
         data={subjects}
-        keyExtractor={(subject) => String(subject.id)}
+        keyExtractor={(subject) => subject.id.toString()}
         refreshing={loading}
         onRefresh={reload}
         renderItem={({ item }) => (
           <Link
             href={{
               pathname: "/subjects/[id]",
-              params: { id: String(item.id) },
+              params: { id: item.id},
             }}
             asChild
           >
@@ -161,18 +161,6 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   error: { color: "#B91C1C" },
-  subjectCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8E4",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
-    gap: 12,
-  },
   subjectName: {
     flex: 1,
     fontSize: 16,

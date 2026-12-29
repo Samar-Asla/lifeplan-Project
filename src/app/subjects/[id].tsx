@@ -15,14 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { SubjectsContext } from "../../context/SubjectsContext";
 import { TasksContext } from "../../context/TasksContext";
 
-interface Task {
-  id: number;
-  title: string;
-  done: boolean;
-  description: string | null;
-  due_date: string | null;
-}
-
 const SubjectDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
@@ -193,7 +185,7 @@ const SubjectDetails = () => {
             <Link
               href={{
                 pathname: "/tasks/[id]",
-                params: { id: item.id.toString() },
+                params: { id: item.id },
               }}
               asChild
             >
@@ -234,7 +226,7 @@ const SubjectDetails = () => {
         <Link
           href={{
             pathname: "/tasks/new",
-            params: { subjectId: subject.id.toString() },
+            params: { subjectId: subject.id },
           }}
           asChild
         >

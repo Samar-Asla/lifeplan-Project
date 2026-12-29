@@ -19,10 +19,6 @@ import {
   getDocuments,
   uploadDocument,
 } from "../../lib/documents";
-interface SelectedDocument {
-  name: string;
-  uri: string;
-}
 
 interface StoredDocument {
   id: number;
@@ -35,7 +31,6 @@ interface StoredDocument {
 const Documents = () => {
   const { session } = useContext(AuthContext);
   const { theme } = useContext(ThemeContext);
-  const [document, setDocument] = useState<SelectedDocument | null>(null);
   const [documents, setDocuments] = useState<StoredDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
@@ -53,7 +48,6 @@ const Documents = () => {
 
   useFocusEffect(
     useCallback(() => {
-      setDocument(null);
       setMessage("");
       let cancelled = false;
 
@@ -183,12 +177,6 @@ const Documents = () => {
         }),
       );
       reload();
-      setDocument({
-        name: selectedFile.name,
-        uri: savedFile.uri,
-      });
-
-      setMessage("Het document is op dit toestel en in je account opgeslagen.");
     } catch (error) {
       console.error("Document importeren mislukt:", error);
 
@@ -413,7 +401,7 @@ const Documents = () => {
             onPress={() =>
               router.push({
                 pathname: "/documents/[id]",
-                params: { id: String(item.id) },
+                params: { id: item.id },
               })
             }
           />
@@ -473,15 +461,6 @@ const Documents = () => {
                 <Text style={styles.actionText}>Bestand importeren</Text>
               </Pressable>
             </View>
-
-            {document && (
-              <View>
-                <Text style={{ color: colors.text }}>
-                  Geselecteerd bestand:
-                </Text>
-                <Text style={{ color: colors.text }}>{document.name}</Text>
-              </View>
-            )}
 
             {listError && (
               <Text style={{ color: theme === "dark" ? "#E88B8B" : "#B91C1C" }}>

@@ -121,7 +121,7 @@ const NewTask = () => {
 
       router.replace({
         pathname: "/tasks/[id]",
-        params: { id: data.id.toString() },
+        params: { id: data.id },
       });
     } catch {
       setMessage("De taak kon niet worden opgeslagen.");
@@ -380,17 +380,10 @@ const NewTask = () => {
         <Pressable
           style={[
             styles.saveButton,
-            (saving ||
-              !title.trim() ||
-              (category === "Studie" && selectedSubject !== "" && !subject)) &&
-              styles.buttonDisabled,
+            (saving || !title.trim()) && styles.buttonDisabled,
           ]}
           onPress={handleSaveTask}
-          disabled={
-            saving ||
-            !title.trim() ||
-            (category === "Studie" && selectedSubject !== "" && !subject)
-          }
+          disabled={saving || !title.trim()}
         >
           <Text style={styles.saveButtonText}>
             {saving ? "Opslaan..." : "Taak opslaan"}

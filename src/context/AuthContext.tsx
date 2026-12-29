@@ -1,5 +1,5 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { createContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "../lib/supabase";
 
 interface IAuthContext {
@@ -46,11 +46,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     return error ? error.message : null;
   };
 
-  const signUp = async (
-    name: string,
-    email: string,
-    password: string,
-  ) => {
+  const signUp = async (name: string, email: string, password: string) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

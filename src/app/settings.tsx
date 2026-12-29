@@ -15,6 +15,10 @@ import {
 } from "react-native";
 import { restoreTaskReminders } from "../lib/reminders";
 
+interface CachedDocument {
+  id: number;
+}
+
 const Settings = () => {
   const { session, signOut } = useContext(AuthContext);
   const { theme, toggle } = useContext(ThemeContext);
@@ -60,8 +64,7 @@ const Settings = () => {
           return;
         }
 
-        const documents: { id: number }[] = JSON.parse(value);
-
+        const documents: CachedDocument[] = JSON.parse(value);
         let count = 0;
         let totalSize = 0;
 

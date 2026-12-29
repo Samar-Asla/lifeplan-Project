@@ -24,11 +24,7 @@ export const SubjectsContext = createContext<SubjectsContextValue>({
   createSubject: async () => "Vakken zijn nog niet beschikbaar.",
 });
 
-export default function SubjectsProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
+const SubjectsProvider = ({ children }: { children: ReactNode }) => {
   const { session } = useContext(AuthContext);
   const userId = session?.user.id;
 
@@ -101,4 +97,5 @@ export default function SubjectsProvider({
       {children}
     </SubjectsContext.Provider>
   );
-}
+};
+export default SubjectsProvider;

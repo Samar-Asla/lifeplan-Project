@@ -161,7 +161,7 @@ const DocumentDetails = () => {
       });
 
       if (!canPreview) {
-        setError("Er is geen geschikte PDF-lezer beschikbaar.");
+        setError("Er is geen geschikte app om dit bestand te openen.");
         return;
       }
 
@@ -170,7 +170,7 @@ const DocumentDetails = () => {
         title: document.name,
       });
     } catch {
-      setError("Het PDF-bestand kon niet worden geopend.");
+      setError("Het bestand kon niet worden geopend.");
     } finally {
       setOpening(false);
     }
@@ -369,7 +369,7 @@ const DocumentDetails = () => {
               onPress={() =>
                 router.push({
                   pathname: "/tasks/[id]",
-                  params: { id: String(selectedTask.id) },
+                  params: { id: selectedTask.id },
                 })
               }
             >

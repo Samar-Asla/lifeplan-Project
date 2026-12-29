@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { supabase } from "./supabase";
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -73,7 +74,6 @@ export const restoreTaskReminders = async (): Promise<string | null> => {
     return null;
   }
 
-  // منع جدولة نفس التذكير مرتين
   await Notifications.cancelAllScheduledNotificationsAsync();
 
   for (const task of data) {
@@ -85,12 +85,9 @@ export const restoreTaskReminders = async (): Promise<string | null> => {
       continue;
     }
 
-    const taskDate = new Date(
-      `${task.due_date}T${task.due_time}`,
-    );
+    const taskDate = new Date(`${task.due_date}T${task.due_time}`);
 
-    const reminderTime =
-      taskDate.getTime() - task.reminder_minutes * 60 * 1000;
+    const reminderTime = taskDate.getTime() - task.reminder_minutes * 60 * 1000;
 
     if (reminderTime > Date.now()) {
       const message = await scheduleTaskReminder(
