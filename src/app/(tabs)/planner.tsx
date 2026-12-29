@@ -176,7 +176,7 @@ const Planner = () => {
               onPress={() =>
                 router.push({
                   pathname: "/tasks/[id]",
-                  params: { id: item.id.toString() },
+                  params: { id: item.id },
                 })
               }
             />
